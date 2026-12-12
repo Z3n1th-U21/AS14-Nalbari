@@ -3,6 +3,19 @@ import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import LogoAW from './LogoAW.jsx'
 import { prefersReducedMotion } from '../lib/smooth.js'
+import { img } from '../lib/img.js'
+import { categories } from '../data/site.js'
+
+// Images that must be ready before the page is revealed (hero + category panels).
+const critical = ['store-wall', 'tee-back-from-the-dead', ...categories.map((c) => c.img)]
+
+const loadImage = (src) =>
+  new Promise((resolve) => {
+    const i = new Image()
+    i.onload = i.onerror = () => resolve()
+    i.src = src
+    if (i.complete) resolve()
+  })
 
 export default function Preloader({ onDone }) {
   const root = useRef(null)
@@ -11,9 +24,10 @@ export default function Preloader({ onDone }) {
   useGSAP(
     () => {
       const fast = prefersReducedMotion()
+      // Wait for fonts and key images, but never hold the page for more than 6s.
       const fontsReady = Promise.race([
-        document.fonts?.ready ?? Promise.resolve(),
-        new Promise((r) => setTimeout(r, 2500)),
+        Promise.all([document.fonts?.ready ?? Promise.resolve(), ...critical.map((n) => loadImage(img(n)))]),
+        new Promise((r) => setTimeout(r, 6000)),
       ])
       const n = { v: 0 }
       const tl = gsap.timeline()

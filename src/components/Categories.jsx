@@ -81,7 +81,7 @@ export default function Categories() {
           {categories.map((c, i) => (
             <article className="cat" key={c.key}>
               <div className="cat__media">
-                <img src={img(c.img)} alt={`${c.name} at AS14 Nalbari Wear`} loading="lazy" />
+                <img src={img(c.img)} alt={`${c.name} at AS14 Nalbari Wear`} decoding="async" />
               </div>
               <span className="cat__num">0{i + 1}</span>
               <div className="cat__info">
